@@ -5,39 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NoxuraGames — Launcher & Store</title>
 
-<!-- Clean typography stack -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
   :root {
-    --bg: #0b0c0e;
-    --surface: #121418;
-    --surface-hover: #181b20;
-    --surface-active: #20242b;
-    --border: #22262f;
-    --border-light: #2e3340;
-    
-    --accent: #6d28d9;
-    --accent-hover: #7c3aed;
-    --accent-soft: rgba(109, 40, 217, 0.15);
-    
-    --text-main: #ededf0;
-    --text-muted: #8b8f9e;
-    --text-dim: #555965;
-    
-    --green: #22c55e;
-    --green-soft: rgba(34, 197, 94, 0.12);
-    
+    --bg: #0d0e12;
+    --surface: #14161c;
+    --surface-hover: #1a1d25;
+    --surface-active: #21252f;
+    --border: #23262f;
+    --border-light: #333748;
+
+    --accent: #7c3aed;
+    --accent-hover: #8b5cf6;
+    --accent-soft: rgba(124, 58, 237, 0.14);
+
+    --text-main: #eceef2;
+    --text-muted: #90939f;
+    --text-dim: #55586a;
+
+    --green: #3ddc84;
+
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
-    
-    --radius: 6px;
+
+    --radius: 8px;
+    --radius-sm: 5px;
+    --ease: cubic-bezier(.4,0,.2,1);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  
+
+  html { scroll-behavior: smooth; }
+
   body {
     background-color: var(--bg);
     color: var(--text-main);
@@ -51,6 +53,12 @@
   button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
   input { font-family: inherit; }
 
+  :focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
   .container {
     max-width: 1180px;
     margin: 0 auto;
@@ -62,7 +70,7 @@
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(11, 12, 14, 0.85);
+    background: rgba(13, 14, 18, 0.88);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
   }
@@ -72,33 +80,30 @@
     align-items: center;
     justify-content: space-between;
     height: 60px;
+    gap: 20px;
   }
 
   .nav-left, .nav-right {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 22px;
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     font-weight: 700;
     font-size: 15px;
     letter-spacing: -0.02em;
+    flex-shrink: 0;
   }
 
   .brand-logo {
-    width: 24px;
-    height: 24px;
-    background: var(--text-main);
-    color: var(--bg);
-    border-radius: 4px;
+    width: 26px;
+    height: 26px;
     display: grid;
     place-items: center;
-    font-weight: 800;
-    font-size: 13px;
   }
 
   .nav-menu {
@@ -108,32 +113,41 @@
 
   .nav-item {
     padding: 6px 12px;
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     color: var(--text-muted);
     font-size: 13px;
     font-weight: 500;
     transition: all 0.15s ease;
+    white-space: nowrap;
   }
 
   .nav-item:hover { color: var(--text-main); background: var(--surface); }
-  .nav-item.active { color: var(--text-main); background: var(--surface-hover); }
+  .nav-item.active { color: var(--text-main); background: var(--surface-hover); box-shadow: inset 0 0 0 1px var(--border-light); }
 
-  .search-input {
+  .search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 6px 12px;
-    color: var(--text-main);
-    font-size: 13px;
-    width: 180px;
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    width: 190px;
     transition: all 0.15s ease;
   }
 
-  .search-input:focus {
-    outline: none;
-    border-color: var(--border-light);
-    width: 220px;
+  .search-wrap:focus-within { border-color: var(--accent); width: 220px; }
+  .search-wrap svg { flex-shrink: 0; opacity: 0.55; }
+
+  .search-input {
+    background: none;
+    border: none;
+    color: var(--text-main);
+    font-size: 13px;
+    width: 100%;
   }
+  .search-input:focus { outline: none; }
+  .search-input::placeholder { color: var(--text-dim); }
 
   /* --- BUTTONS --- */
   .btn {
@@ -142,28 +156,68 @@
     justify-content: center;
     gap: 8px;
     font-size: 13px;
-    font-weight: 500;
-    padding: 7px 14px;
-    border-radius: var(--radius);
+    font-weight: 600;
+    padding: 8px 15px;
+    border-radius: var(--radius-sm);
     transition: all 0.15s ease;
+    white-space: nowrap;
   }
 
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+
   .btn-primary {
-    background: var(--text-main);
-    color: var(--bg);
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.06) inset;
   }
-  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
 
   .btn-secondary {
     background: var(--surface);
     border: 1px solid var(--border);
     color: var(--text-main);
   }
-  .btn-secondary:hover { background: var(--surface-hover); border-color: var(--border-light); }
+  .btn-secondary:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-light); }
+
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  /* user chip */
+  .user-chip {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px 4px 4px;
+    border-radius: 999px;
+  }
+  .user-chip.visible { display: flex; }
+
+  .user-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #4c1d95);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 11px;
+    color: #fff;
+  }
+
+  .user-chip span.name { font-size: 12px; font-weight: 600; }
+  .user-chip button { color: var(--text-dim); font-size: 11px; }
+  .user-chip button:hover { color: var(--text-main); }
 
   /* --- VIEWS --- */
   .view { display: none; padding: 32px 0 64px; }
-  .view.active { display: block; }
+  .view.active { display: block; animation: fadeIn 0.3s var(--ease); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
   /* --- FEATURED HERO --- */
   .hero-card {
@@ -172,71 +226,81 @@
     border-radius: var(--radius);
     display: grid;
     grid-template-columns: 1.2fr 1fr;
-    min-height: 360px;
+    min-height: 340px;
     overflow: hidden;
     margin-bottom: 40px;
+    position: relative;
   }
 
   .hero-media {
-    background: #14171d;
+    background: linear-gradient(135deg, #1a1420 0%, #14161c 100%);
     position: relative;
     border-right: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
   }
 
-  .hero-media-placeholder {
-    font-family: var(--font-mono);
-    color: var(--text-dim);
-    font-size: 12px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+  .hero-media::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(380px 260px at 30% 30%, var(--accent-soft), transparent 65%);
   }
+
+  .hero-media svg { position: relative; width: 42%; opacity: 0.9; }
 
   .hero-details {
-    padding: 32px;
+    padding: 34px 36px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
   }
 
   .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-family: var(--font-mono);
     font-size: 11px;
-    color: var(--text-muted);
+    color: var(--accent-hover);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 8px;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    width: fit-content;
   }
 
   .hero-title {
-    font-size: 22px;
-    font-weight: 600;
+    font-size: 24px;
+    font-weight: 700;
     letter-spacing: -0.01em;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   .hero-desc {
     color: var(--text-muted);
     font-size: 13px;
-    line-height: 1.6;
-    margin-bottom: 24px;
+    line-height: 1.65;
+    margin-bottom: 22px;
+    max-width: 420px;
   }
 
   .hero-meta {
     display: flex;
-    gap: 16px;
+    align-items: center;
+    gap: 14px;
     font-family: var(--font-mono);
     font-size: 12px;
-    color: var(--text-muted);
-    margin-bottom: 24px;
+    color: var(--text-dim);
+    margin-bottom: 22px;
   }
 
-  .hero-actions {
-    display: flex;
-    gap: 10px;
-  }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
   /* --- CATALOG HEADER & FILTERS --- */
   .section-header {
@@ -244,11 +308,19 @@
     align-items: center;
     justify-content: space-between;
     margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .section-title-wrap p {
+    color: var(--text-dim);
+    font-size: 12px;
+    margin-top: 3px;
   }
 
   .section-title {
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .filter-group {
@@ -256,96 +328,99 @@
     gap: 4px;
     background: var(--surface);
     padding: 3px;
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border);
   }
 
   .filter-btn {
-    padding: 4px 10px;
+    padding: 5px 12px;
     font-size: 12px;
+    font-weight: 500;
     color: var(--text-muted);
-    border-radius: calc(var(--radius) - 2px);
+    border-radius: 4px;
+    transition: all 0.15s ease;
   }
 
   .filter-btn:hover { color: var(--text-main); }
-  .filter-btn.active { background: var(--surface-active); color: var(--text-main); }
+  .filter-btn.active { background: var(--accent); color: #fff; }
 
-  /* --- GAME GRID --- */
+  /* --- GAME GRID / EMPTY STATE --- */
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 16px;
   }
 
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
+  .catalog-empty {
+    border: 1px dashed var(--border-light);
     border-radius: var(--radius);
-    overflow: hidden;
-    transition: border-color 0.15s ease;
-    display: flex;
-    flex-direction: column;
+    padding: 72px 24px;
+    text-align: center;
+    background: var(--surface);
   }
 
-  .card:hover {
-    border-color: var(--border-light);
-  }
+  .catalog-empty svg { margin: 0 auto 18px; display: block; opacity: 0.5; }
 
-  .card-art {
-    aspect-ratio: 16/10;
-    background: #161920;
-    border-bottom: 1px solid var(--border);
-    display: grid;
-    place-items: center;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--text-dim);
-  }
-
-  .card-content {
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-
-  .card-title {
+  .catalog-empty h3 {
+    font-size: 15px;
     font-weight: 600;
-    font-size: 14px;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
   }
 
-  .card-genre {
+  .catalog-empty p {
     color: var(--text-muted);
-    font-size: 12px;
-    margin-bottom: 12px;
+    font-size: 13px;
+    max-width: 340px;
+    margin: 0 auto;
+    line-height: 1.6;
   }
-
-  .card-footer {
-    margin-top: auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-family: var(--font-mono);
-    font-size: 12px;
-  }
-
-  .price-free { color: var(--green); }
 
   /* --- DEVELOPER PANEL --- */
   .dev-box {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 32px;
+    padding: 28px 32px;
     margin-top: 40px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
   }
 
-  .dev-box h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .dev-box h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
   .dev-box p { color: var(--text-muted); font-size: 13px; }
+
+  /* --- DEVELOPERS VIEW --- */
+  .dev-hero { max-width: 600px; margin-bottom: 36px; }
+  .dev-hero h1 { font-size: 24px; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.01em; }
+  .dev-hero p { color: var(--text-muted); font-size: 14px; line-height: 1.65; }
+
+  .dev-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+
+  .dev-stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 22px;
+    border-radius: var(--radius);
+  }
+
+  .dev-stat-card .stat {
+    font-family: var(--font-mono);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--accent-hover);
+    margin-bottom: 8px;
+  }
+
+  .dev-stat-card .stat-label { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .dev-stat-card .stat-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
 
   /* --- LIBRARY VIEW --- */
   .library-layout {
@@ -353,13 +428,14 @@
     grid-template-columns: 240px 1fr;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    min-height: 480px;
+    min-height: 440px;
     background: var(--surface);
+    overflow: hidden;
   }
 
   .library-sidebar {
     border-right: 1px solid var(--border);
-    padding: 12px 0;
+    padding: 14px 0;
   }
 
   .sidebar-title {
@@ -367,94 +443,157 @@
     font-size: 11px;
     color: var(--text-dim);
     text-transform: uppercase;
-    padding: 0 16px 8px;
-  }
-
-  .lib-item {
-    padding: 10px 16px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    color: var(--text-muted);
-    cursor: pointer;
-  }
-
-  .lib-item:hover { color: var(--text-main); background: var(--surface-hover); }
-  .lib-item.active { color: var(--text-main); background: var(--surface-active); font-weight: 500; }
-
-  .lib-item-icon {
-    width: 18px;
-    height: 18px;
-    background: var(--border);
-    border-radius: 3px;
+    letter-spacing: 0.04em;
+    padding: 0 18px 10px;
   }
 
   .library-content {
-    padding: 40px;
+    padding: 60px 40px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
   }
+
+  .library-content svg { margin-bottom: 20px; opacity: 0.45; }
+  .library-content h2 { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+  .library-content p { color: var(--text-muted); font-size: 13px; max-width: 320px; line-height: 1.6; }
 
   /* --- MODAL --- */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
+    background: rgba(6, 7, 9, 0.72);
+    backdrop-filter: blur(5px);
     display: none;
     place-items: center;
     z-index: 1000;
+    padding: 20px;
   }
 
-  .modal-backdrop.open { display: grid; }
+  .modal-backdrop.open { display: grid; animation: overlayIn 0.15s var(--ease); }
+
+  @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
 
   .modal {
     background: var(--surface);
     border: 1px solid var(--border-light);
     border-radius: var(--radius);
     width: 100%;
-    max-width: 340px;
-    padding: 24px;
+    max-width: 350px;
+    padding: 26px;
+    box-shadow: 0 24px 50px -18px rgba(0,0,0,0.6);
+    animation: modalIn 0.2s var(--ease);
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
   .modal-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 20px;
+    margin-bottom: 4px;
   }
 
-  .modal-title { font-size: 15px; font-weight: 600; }
+  .modal-title { font-size: 16px; font-weight: 700; }
+  .modal-close { color: var(--text-muted); font-size: 18px; padding: 4px; line-height: 1; }
+  .modal-close:hover { color: var(--text-main); }
 
-  .form-group {
-    margin-bottom: 14px;
+  .modal-sub { color: var(--text-dim); font-size: 12px; margin-bottom: 20px; }
+
+  .modal-tabs {
+    display: flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    margin-bottom: 18px;
   }
+
+  .modal-tab {
+    flex: 1;
+    text-align: center;
+    padding: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-radius: 4px;
+    transition: all 0.15s ease;
+  }
+  .modal-tab.active { background: var(--accent); color: #fff; }
+
+  .form-group { margin-bottom: 14px; }
 
   .form-group label {
     display: block;
     font-size: 12px;
     color: var(--text-muted);
     margin-bottom: 6px;
+    font-weight: 500;
   }
 
   .form-control {
     width: 100%;
     background: var(--bg);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    padding: 9px 11px;
     color: var(--text-main);
     font-size: 13px;
+    transition: border-color 0.15s ease;
   }
 
-  .form-control:focus { outline: none; border-color: var(--border-light); }
+  .form-control:focus { outline: none; border-color: var(--accent); }
+
+  .field-error {
+    font-size: 11px;
+    color: #ff6b6b;
+    margin-top: 5px;
+    display: none;
+  }
+  .form-group.invalid .form-control { border-color: #ff6b6b; }
+  .form-group.invalid .field-error { display: block; }
+
+  .modal-status {
+    margin-top: 13px;
+    font-size: 12px;
+    color: var(--green);
+    text-align: center;
+    display: none;
+  }
+  .modal-status.visible { display: block; }
+
+  /* --- TOAST --- */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    box-shadow: 0 12px 28px -10px rgba(0,0,0,0.6);
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    z-index: 1100;
+    transform: translateY(16px);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s var(--ease);
+  }
+  .toast.visible { transform: translateY(0); opacity: 1; }
+  .toast-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
 
   /* --- FOOTER --- */
   footer {
     border-top: 1px solid var(--border);
-    padding: 32px 0;
+    padding: 30px 0;
     color: var(--text-dim);
     font-size: 12px;
   }
@@ -463,6 +602,26 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-links { display: flex; gap: 20px; }
+  .footer-links a:hover { color: var(--text-muted); }
+
+  /* --- RESPONSIVE --- */
+  @media (max-width: 860px) {
+    .hero-card { grid-template-columns: 1fr; }
+    .hero-media { display: none; }
+    .dev-stat-grid { grid-template-columns: 1fr; }
+    .library-layout { grid-template-columns: 1fr; }
+    .library-sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    .nav-menu { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+    html { scroll-behavior: auto; }
   }
 </style>
 </head>
@@ -473,7 +632,13 @@
   <div class="container nav-inner">
     <div class="nav-left">
       <a href="#" class="brand" data-tab="store">
-        <div class="brand-logo">N</div>
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 34 34" fill="none">
+            <rect x="1" y="1" width="32" height="32" rx="9" fill="#1a1420" stroke="#7c3aed" stroke-width="1.2"/>
+            <path d="M11 22V11.5C11 10.67 11.67 10 12.5 10C13.11 10 13.66 10.37 13.89 10.93L19.5 24H22V12" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="22" cy="10" r="1.6" fill="#8b5cf6"/>
+          </svg>
+        </span>
         <span>NoxuraGames</span>
       </a>
       <nav class="nav-menu">
@@ -482,12 +647,17 @@
         <button class="nav-item" data-tab="developers">Developers</button>
       </nav>
     </div>
-    
+
     <div class="nav-right">
-      <input type="text" id="searchInput" class="search-input" placeholder="Search catalog...">
-      <button class="btn btn-secondary" id="loginBtn">Sign In</button>
-      <div id="userProfile" style="display:none; font-family:var(--font-mono); font-size:12px;">
-        <span id="userNameDisplay" style="color:var(--text-muted)"></span>
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search catalog...">
+      </div>
+      <button class="btn btn-secondary btn-sm" id="loginBtn">Sign In</button>
+      <div class="user-chip" id="userProfile">
+        <span class="user-avatar" id="userAvatarInitial">N</span>
+        <span class="name" id="userNameDisplay">Player</span>
+        <button id="logoutBtn">Log out</button>
       </div>
     </div>
   </div>
@@ -497,33 +667,40 @@
 
   <!-- STORE VIEW -->
   <section class="view active" id="view-store">
-    
-    <!-- Hero Showcase -->
+
+    <!-- Featured Showcase -->
     <div class="hero-card">
       <div class="hero-media">
-        <span class="hero-media-placeholder">[ Hero Banner Placeholder ]</span>
+        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="70" stroke="#ffffff14" stroke-width="1.5"/>
+          <circle cx="100" cy="100" r="42" stroke="#8b5cf633" stroke-width="1.5"/>
+          <circle cx="100" cy="100" r="6" fill="#8b5cf655"/>
+        </svg>
       </div>
       <div class="hero-details">
         <div>
-          <div class="hero-tag">Featured Title</div>
-          <h1 class="hero-title">Hollow Signal</h1>
-          <p class="hero-desc">Atmospheric puzzle thriller set on a decaying orbital relay. Solve system diagnostics before power fails permanently.</p>
+          <div class="hero-tag">Featured slot — open</div>
+          <h1 class="hero-title">No title featured yet</h1>
+          <p class="hero-desc">Once a game is added to the catalog, it'll show up here as the featured title, with a demo, a wishlist option, and its own store page.</p>
           <div class="hero-meta">
-            <span>Rating: 4.8</span>
+            <span>No rating yet</span>
             <span>•</span>
-            <span>Sci-Fi / Puzzle</span>
+            <span>Genre unset</span>
           </div>
         </div>
         <div class="hero-actions">
-          <button class="btn btn-primary" onclick="alert('Demo download started.')">Play Demo</button>
-          <button class="btn btn-secondary" id="wishlistBtn">+ Wishlist</button>
+          <button class="btn btn-primary" id="playDemoBtn" disabled>Play Demo</button>
+          <button class="btn btn-secondary" id="wishlistBtn" disabled>+ Wishlist</button>
         </div>
       </div>
     </div>
 
     <!-- Catalog Section -->
     <div class="section-header">
-      <h2 class="section-title">All Games</h2>
+      <div class="section-title-wrap">
+        <h2 class="section-title">All Games</h2>
+        <p>0 titles currently listed</p>
+      </div>
       <div class="filter-group" id="filterGroup">
         <button class="filter-btn active" data-filter="all">All</button>
         <button class="filter-btn" data-filter="trending">Trending</button>
@@ -533,7 +710,7 @@
     </div>
 
     <div class="grid" id="gameGrid">
-      <!-- Injected via JS -->
+      <!-- Injected via JS; empty state shown by default -->
     </div>
 
     <!-- Developer Pitch Box -->
@@ -551,71 +728,44 @@
     <div class="library-layout">
       <div class="library-sidebar">
         <div class="sidebar-title">Installed</div>
-        <div class="lib-item active">
-          <div class="lib-item-icon"></div>
-          <span>Hollow Signal</span>
-        </div>
-        <div class="lib-item">
-          <div class="lib-item-icon"></div>
-          <span>Foundry Kingdoms</span>
-        </div>
-        <div class="lib-item">
-          <div class="lib-item-icon"></div>
-          <span>Wisp & Wire</span>
-        </div>
       </div>
       <div class="library-content">
-        <div>
-          <h2 style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Hollow Signal</h2>
-          <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 24px;">Ready to play. Cloud status: Synchronized.</p>
-          
-          <div style="display: flex; gap: 32px; font-family: var(--font-mono); font-size: 12px; margin-bottom: 32px;">
-            <div>
-              <div style="color: var(--text-dim)">PLAYTIME</div>
-              <div style="font-size: 14px; color: var(--text-main)">14 hrs</div>
-            </div>
-            <div>
-              <div style="color: var(--text-dim)">ACHIEVEMENTS</div>
-              <div style="font-size: 14px; color: var(--text-main)">8 / 12</div>
-            </div>
-          </div>
-
-          <button class="btn btn-primary" style="padding: 8px 24px;">Launch Game</button>
-        </div>
-        
-        <div style="font-size: 12px; color: var(--text-dim);">
-          Build v1.3.2 • Local installation valid
-        </div>
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="4" width="18" height="14" rx="2"/>
+          <path d="M8 20h8M12 18v2"/>
+        </svg>
+        <h2>Your library is empty</h2>
+        <p>Games you install will show up here, along with playtime, save sync status, and update notices.</p>
       </div>
     </div>
   </section>
 
   <!-- DEVELOPERS VIEW -->
   <section class="view" id="view-developers">
-    <div style="max-width: 600px; margin-bottom: 40px;">
-      <h1 style="font-size: 24px; font-weight: 600; margin-bottom: 12px;">A fair platform for independent games.</h1>
-      <p style="color: var(--text-muted); font-size: 14px; line-height: 1.6;">We built Noxura to give developers a clean distribution platform without hidden fees, complex algorithms, or pay-to-win visibility.</p>
+    <div class="dev-hero">
+      <h1>A fair platform for independent games.</h1>
+      <p>We built Noxura to give developers a clean distribution platform without hidden fees, complex algorithms, or pay-to-win visibility.</p>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px;">
-      <div style="background: var(--surface); border: 1px solid var(--border); padding: 20px; border-radius: var(--radius);">
-        <div style="font-family: var(--font-mono); font-size: 18px; font-weight: 600; margin-bottom: 6px;">$0.00</div>
-        <div style="font-size: 13px; font-weight: 500; margin-bottom: 4px;">Upfront Costs</div>
-        <div style="font-size: 12px; color: var(--text-muted);">No submission fees or hidden charges to publish.</div>
+    <div class="dev-stat-grid">
+      <div class="dev-stat-card">
+        <div class="stat">$0.00</div>
+        <div class="stat-label">Upfront Costs</div>
+        <div class="stat-desc">No submission fees or hidden charges to publish.</div>
       </div>
-      <div style="background: var(--surface); border: 1px solid var(--border); padding: 20px; border-radius: var(--radius);">
-        <div style="font-family: var(--font-mono); font-size: 18px; font-weight: 600; margin-bottom: 6px;">85 / 15</div>
-        <div style="font-size: 13px; font-weight: 500; margin-bottom: 4px;">Revenue Split</div>
-        <div style="font-size: 12px; color: var(--text-muted);">Keep 85% of all net revenue from sales.</div>
+      <div class="dev-stat-card">
+        <div class="stat">85 / 15</div>
+        <div class="stat-label">Revenue Split</div>
+        <div class="stat-desc">Keep 85% of net revenue from sales, minimum.</div>
       </div>
-      <div style="background: var(--surface); border: 1px solid var(--border); padding: 20px; border-radius: var(--radius);">
-        <div style="font-family: var(--font-mono); font-size: 18px; font-weight: 600; margin-bottom: 6px;">Equal</div>
-        <div style="font-size: 13px; font-weight: 500; margin-bottom: 4px;">Visibility</div>
-        <div style="font-size: 12px; color: var(--text-muted);">Storefront placement is based purely on user engagement.</div>
+      <div class="dev-stat-card">
+        <div class="stat">Equal</div>
+        <div class="stat-label">Visibility</div>
+        <div class="stat-desc">Storefront placement is based purely on player engagement.</div>
       </div>
     </div>
 
-    <button class="btn btn-primary" onclick="alert('Developer console registration is currently invite-only.')">Apply for Beta Access</button>
+    <button class="btn btn-primary" id="devApplyBtn">Apply for Beta Access</button>
   </section>
 
 </main>
@@ -624,28 +774,50 @@
 <div class="modal-backdrop" id="authModal">
   <div class="modal">
     <div class="modal-header">
-      <div class="modal-title">Sign In</div>
-      <button style="color: var(--text-muted)" id="closeModal">&times;</button>
+      <div class="modal-title" id="modalTitle">Sign In</div>
+      <button class="modal-close" id="closeModal" aria-label="Close">&times;</button>
     </div>
-    <form id="authForm">
-      <div class="form-group">
-        <label>Email Address</label>
+    <p class="modal-sub" id="modalSub">Access your library and wishlist.</p>
+
+    <div class="modal-tabs">
+      <button class="modal-tab active" data-auth-tab="login">Sign In</button>
+      <button class="modal-tab" data-auth-tab="register">Register</button>
+    </div>
+
+    <form id="authForm" novalidate>
+      <div class="form-group" id="nameGroup" style="display:none;">
+        <label for="authName">Display name</label>
+        <input type="text" class="form-control" id="authName" placeholder="Choose a name">
+        <div class="field-error">Enter a display name to continue.</div>
+      </div>
+      <div class="form-group" id="emailGroup">
+        <label for="authEmail">Email Address</label>
         <input type="email" class="form-control" id="authEmail" required placeholder="name@example.com">
+        <div class="field-error">Enter a valid email address.</div>
       </div>
-      <div class="form-group">
-        <label>Password</label>
-        <input type="password" class="form-control" required placeholder="••••••••">
+      <div class="form-group" id="passwordGroup">
+        <label for="authPassword">Password</label>
+        <input type="password" class="form-control" id="authPassword" required placeholder="••••••••">
+        <div class="field-error">Password must be at least 6 characters.</div>
       </div>
-      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Continue</button>
+      <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width: 100%; margin-top: 6px;">Continue</button>
+      <p class="modal-status" id="authStatus">Signed in.</p>
     </form>
   </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-dot"></span>
+  <span id="toastMsg">Done.</span>
 </div>
 
 <!-- FOOTER -->
 <footer>
   <div class="container footer-inner">
     <div>&copy; 2026 NoxuraGames Inc. All rights reserved.</div>
-    <div style="display: flex; gap: 16px;">
+    <div class="footer-links">
+      <a href="#">Discord</a>
       <a href="#">Terms</a>
       <a href="#">Privacy</a>
       <a href="#">Support</a>
@@ -654,31 +826,40 @@
 </footer>
 
 <script>
-  // Game Catalog Data
-  const GAMES = [
-    { id: 1, title: "Hollow Signal", genre: "Sci-Fi / Puzzle", price: "$14.99", rating: "4.8", category: "trending" },
-    { id: 2, title: "Foundry Kingdoms", genre: "Automation / City Builder", price: "$24.99", rating: "4.9", category: "trending" },
-    { id: 3, title: "Wisp & Wire", genre: "Action / Platformer", price: "FREE", rating: "4.6", category: "free" },
-    { id: 4, title: "Neon Circuit", genre: "Arcade Racing", price: "$9.99", rating: "4.7", category: "indie" },
-    { id: 5, title: "Stellar Tactics", genre: "Turn-Based RPG", price: "$19.99", rating: "4.5", category: "trending" },
-    { id: 6, title: "Aether Arena", genre: "Hero Shooter", price: "FREE", rating: "4.4", category: "free" }
-  ];
+(function () {
+  "use strict";
+
+  // Catalog is intentionally empty — no games are listed yet.
+  const GAMES = [];
 
   let currentFilter = 'all';
   let searchQuery = '';
 
-  // Render Grid
+  const grid = document.getElementById('gameGrid');
+  const countLabel = document.querySelector('.section-title-wrap p');
+
   function renderCatalog() {
-    const grid = document.getElementById('gameGrid');
     const filtered = GAMES.filter(game => {
       const matchFilter = currentFilter === 'all' || game.category === currentFilter;
-      const matchSearch = game.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      const matchSearch = game.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           game.genre.toLowerCase().includes(searchQuery.toLowerCase());
       return matchFilter && matchSearch;
     });
 
+    countLabel.textContent = `${GAMES.length} title${GAMES.length === 1 ? '' : 's'} currently listed`;
+
     if (filtered.length === 0) {
-      grid.innerHTML = `<div style="grid-column: 1/-1; padding: 40px; text-align: center; color: var(--text-dim);">No games match your search.</div>`;
+      grid.innerHTML = `
+        <div class="catalog-empty" style="grid-column: 1/-1;">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="7" width="18" height="13" rx="2"/>
+            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+          <h3>${GAMES.length === 0 ? 'Nothing in the catalog yet' : 'No games match your search'}</h3>
+          <p>${GAMES.length === 0
+            ? 'Listings will appear here as titles get approved and published.'
+            : 'Try a different search term or filter.'}</p>
+        </div>`;
       return;
     }
 
@@ -697,7 +878,7 @@
     `).join('');
   }
 
-  // Navigation Logic
+  // Navigation
   document.querySelectorAll('[data-tab]').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -708,10 +889,12 @@
 
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(`view-${target}`).classList.add('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
 
-  // Filter Logic
+  // Filters
   document.getElementById('filterGroup').addEventListener('click', (e) => {
     if (e.target.classList.contains('filter-btn')) {
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -721,45 +904,119 @@
     }
   });
 
-  // Search Logic
+  // Search
   document.getElementById('searchInput').addEventListener('input', (e) => {
     searchQuery = e.target.value;
     renderCatalog();
   });
 
-  // Auth Modal Logic
+  // Toast
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+  let toastTimer = null;
+
+  function showToast(message) {
+    toastMsg.textContent = message;
+    toast.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('visible'), 3000);
+  }
+
+  document.getElementById('devApplyBtn').addEventListener('click', () => {
+    showToast('Beta access request received.');
+  });
+
+  // Auth Modal
   const modal = document.getElementById('authModal');
   const loginBtn = document.getElementById('loginBtn');
   const closeModal = document.getElementById('closeModal');
   const authForm = document.getElementById('authForm');
   const userProfile = document.getElementById('userProfile');
   const userNameDisplay = document.getElementById('userNameDisplay');
+  const userAvatarInitial = document.getElementById('userAvatarInitial');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const authTabs = document.querySelectorAll('.modal-tab');
+  const nameGroup = document.getElementById('nameGroup');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalSub = document.getElementById('modalSub');
+  const authSubmitBtn = document.getElementById('authSubmitBtn');
+  const authStatus = document.getElementById('authStatus');
 
-  loginBtn.addEventListener('click', () => modal.classList.add('open'));
-  closeModal.addEventListener('click', () => modal.classList.remove('open'));
-  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+  let authMode = 'login';
+
+  function openModal() {
+    modal.classList.add('open');
+    document.getElementById('authEmail').focus();
+  }
+
+  function closeModalFn() {
+    modal.classList.remove('open');
+    authForm.reset();
+    document.querySelectorAll('.form-group').forEach(g => g.classList.remove('invalid'));
+    authStatus.classList.remove('visible');
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    authTabs.forEach(t => t.classList.toggle('active', t.dataset.authTab === mode));
+    nameGroup.style.display = mode === 'register' ? 'block' : 'none';
+    modalTitle.textContent = mode === 'register' ? 'Create Account' : 'Sign In';
+    modalSub.textContent = mode === 'register' ? 'Set up an account to save your library and wishlist.' : 'Access your library and wishlist.';
+    authSubmitBtn.textContent = mode === 'register' ? 'Create Account' : 'Continue';
+    document.querySelectorAll('.form-group').forEach(g => g.classList.remove('invalid'));
+    authStatus.classList.remove('visible');
+  }
+
+  loginBtn.addEventListener('click', openModal);
+  closeModal.addEventListener('click', closeModalFn);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModalFn(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModalFn(); });
+  authTabs.forEach(tab => tab.addEventListener('click', () => setAuthMode(tab.dataset.authTab)));
 
   authForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const email = document.getElementById('authEmail').value;
-    const username = email.split('@')[0];
+    document.querySelectorAll('.form-group').forEach(g => g.classList.remove('invalid'));
+
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    const name = document.getElementById('authName').value.trim();
+    let valid = true;
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      document.getElementById('emailGroup').classList.add('invalid');
+      valid = false;
+    }
+    if (password.length < 6) {
+      document.getElementById('passwordGroup').classList.add('invalid');
+      valid = false;
+    }
+    if (authMode === 'register' && name.length === 0) {
+      nameGroup.classList.add('invalid');
+      valid = false;
+    }
+    if (!valid) return;
+
+    const displayName = authMode === 'register' ? name : email.split('@')[0];
 
     loginBtn.style.display = 'none';
-    userNameDisplay.textContent = username;
-    userProfile.style.display = 'block';
+    userNameDisplay.textContent = displayName;
+    userAvatarInitial.textContent = displayName.charAt(0).toUpperCase();
+    userProfile.classList.add('visible');
 
-    modal.classList.remove('open');
+    authStatus.classList.add('visible');
+    showToast(`Signed in as ${displayName}`);
+    setTimeout(closeModalFn, 800);
   });
 
-  // Wishlist Demo Button
-  const wishlistBtn = document.getElementById('wishlistBtn');
-  wishlistBtn.addEventListener('click', () => {
-    const isAdded = wishlistBtn.textContent.includes('Added');
-    wishlistBtn.textContent = isAdded ? '+ Wishlist' : '✓ Added';
+  logoutBtn.addEventListener('click', () => {
+    userProfile.classList.remove('visible');
+    loginBtn.style.display = 'inline-flex';
+    showToast('Signed out.');
   });
 
-  // Initial Run
+  // Initial render
   renderCatalog();
+})();
 </script>
 </body>
 </html>
